@@ -1,0 +1,27 @@
+- name: Установка Git на серверах семейств Debian и RedHat
+  hosts: linux
+  become: true
+
+  vars:
+    show_details: false
+
+  tasks:
+    - name: "Показать сведения о дистрибутиве (только при show_details: true)"
+      ansible.builtin.debug:
+        msg: >-
+          {{ inventory_hostname }}: {{ ansible_distribution }}
+          {{ ansible_distribution_version }} (os_family: {{ ansible_os_family }})
+      when: show_details | bool
+
+    - name: Установить Git через apt (семейство Debian)
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+      when: ansible_os_family == "Debian"
+
+    - name: Установить Git через dnf (семейство RedHat)
+      ansible.builtin.dnf:
+        name: git
+        state: present
+      when: ansible_os_family == "RedHat"
